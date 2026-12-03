@@ -18,6 +18,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.synapse_private_link_hubs : (
+        can(regex("^[a-z0-9]{1,45}$", v.name))
+      )
+    ])
+    error_message = "must be between 1 and 45 characters long and can contain only lowercase letters or numbers"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_private_link_hubs : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -42,11 +50,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.synapse_private_link_hubs : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_private_link_hubs : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
